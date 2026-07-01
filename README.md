@@ -222,3 +222,7 @@ The thesis references:
 ```text
 https://github.com/JoaoBarbara5/decentralized-lending-model
 ```
+
+[Click here to view the thesis PDF](OnePager.pdf)
+
+[Click here to view the one-page PDF](DecentralizedFramework.pdf)
