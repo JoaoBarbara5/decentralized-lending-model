@@ -1,0 +1,11 @@
+{
+  "split": "validate",
+  "market": "all",
+  "paths": 30,
+  "stride": 24,
+  "origins": 10,
+  "seed": 777,
+  "max_tasks": 1,
+  "out_dir": "component_level_secondary_grid_smoke_subgrid_out",
+  "path_config_json": null
+}

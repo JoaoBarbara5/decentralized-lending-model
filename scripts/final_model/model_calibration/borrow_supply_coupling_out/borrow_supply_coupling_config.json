@@ -1,0 +1,6 @@
+{
+  "borrow_jump": "diff(logB) - borrow_apr * DT",
+  "supply_mark": "net_mark from supply_features, interpreted as ex-accrual stochastic supply mark",
+  "residualized_supply": "supply_mark - active * psi * mu_hat, with mu fitted on train through premature_joint_sim calibration",
+  "purpose": "detect contemporaneous dependence left after marginal construction"
+}

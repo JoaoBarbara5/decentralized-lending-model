@@ -1,0 +1,4 @@
+market,config_id,score,activity_s,churn_rho,drift_strength,drift_window,bs_coupling,bs_window
+CBBTC/USDC,2,0.021898714524994013,0.4,0.0,0.5,168,True,720
+WBTC/USDT,2,0.047589035667695755,0.0,-0.4,0.5,168,True,720
+WBTC/USDC,2,0.06457779497738733,1.2,-0.2,0.5,168,True,720

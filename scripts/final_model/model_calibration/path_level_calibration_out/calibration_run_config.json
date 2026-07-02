@@ -1,0 +1,11 @@
+{
+  "split": "validate",
+  "market": "CBBTC/USDC",
+  "paths": 10,
+  "stride": 24,
+  "origins": 1,
+  "seed": 123,
+  "full": false,
+  "max_configs": 1,
+  "progress": true
+}

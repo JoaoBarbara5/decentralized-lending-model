@@ -1,0 +1,19 @@
+{
+  "signals": {
+    "B_net": "hourly event-level borrow log increments, ex-accrual",
+    "S_net": "hourly net_mark supply flow, ex-accrual"
+  },
+  "descriptive_tests": [
+    "sd",
+    "iqr",
+    "q95_abs",
+    "cross-market CV for each"
+  ],
+  "predictive_model": "Ridge regression, alpha=5, same lagged common state/exogenous features for B_net and S_net, train fit and validation evaluation",
+  "lookahead_control": "state/exogenous features and own-flow lags are shifted by one hour",
+  "markets": [
+    "CBBTC/USDC",
+    "WBTC/USDT",
+    "WBTC/USDC"
+  ]
+}

@@ -1,0 +1,5 @@
+channel,comparison,null_model,alternative_model,lr_stat,df,p_value,interpretation
+B+,A_vs_B_common_beta,A_common_xi_common_beta,B_common_xi_market_beta,27.16874367457615,2,1.2600340200974085e-06,reject => beta must be per-market
+B+,B_vs_C_common_xi_given_market_beta,B_common_xi_market_beta,C_market_xi_market_beta,1.6985384921038076,2,0.42772738124559817,fail to reject => xi can be pooled
+B-,A_vs_B_common_beta,A_common_xi_common_beta,B_common_xi_market_beta,10.734582013342106,2,0.0046667564138946765,reject => beta must be per-market
+B-,B_vs_C_common_xi_given_market_beta,B_common_xi_market_beta,C_market_xi_market_beta,2.639929078428338,2,0.26714477496154015,fail to reject => xi can be pooled

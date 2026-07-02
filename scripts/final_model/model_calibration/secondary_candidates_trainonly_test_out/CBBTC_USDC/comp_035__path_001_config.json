@@ -1,0 +1,28 @@
+{
+  "component_id": 35,
+  "path_id": 1,
+  "component_config": {
+    "BORROW_CT_BODY_W": 336,
+    "BORROW_CT_TAIL_W": 336,
+    "BORROW_R_BM": 1.6,
+    "BORROW_USE_TAIL_GLM": true,
+    "constant_supply_direction": false
+  },
+  "path_config": {
+    "activity_s": 0.4,
+    "churn_rho": -0.2,
+    "drift_strength": 1.0,
+    "drift_window": 168,
+    "drift_clip": 0.08,
+    "bs_coupling": true,
+    "bs_window": 720,
+    "dev_coupling_formula": true,
+    "constant_supply_direction": false
+  },
+  "fit_sample": "train",
+  "eval_split": "test",
+  "paths": 150,
+  "stride": 24,
+  "origins": 999999,
+  "seed": 3631123
+}

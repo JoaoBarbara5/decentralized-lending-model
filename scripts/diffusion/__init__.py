@@ -1,0 +1,1 @@
+"""Reduced-form diffusion baselines."""

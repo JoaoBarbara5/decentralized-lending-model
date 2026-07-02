@@ -1,0 +1,49 @@
+{
+  "args": {
+    "split": "validate",
+    "market": "all",
+    "paths": 150,
+    "stride": 24,
+    "origins": null,
+    "seed": 123,
+    "out_dir": "/Users/joao.barbara/decentralized-lending-model/scripts/final_model/model_calibration/dev_locked_config_out",
+    "progress": true
+  },
+  "dev_config": {
+    "CBBTC/USDC": {
+      "activity_s": 0.4,
+      "churn_rho": 0.0
+    },
+    "WBTC/USDT": {
+      "activity_s": 0.0,
+      "churn_rho": -0.4
+    },
+    "WBTC/USDC": {
+      "activity_s": 1.2,
+      "churn_rho": -0.2
+    }
+  },
+  "dev_supply_scale_w": {
+    "CBBTC/USDC": 168,
+    "WBTC/USDT": 336,
+    "WBTC/USDC": 168
+  },
+  "global_settings": {
+    "BORROW_CT_BODY_W": 168,
+    "BORROW_CT_TAIL_W": 672,
+    "BORROW_BODY_MARK_W": 336,
+    "W_RHO": 720,
+    "drift_window": 168,
+    "drift_strength": 1.0,
+    "drift_clip": 0.08,
+    "constant_supply_direction": true,
+    "dev_coupling_formula": true,
+    "supply_accrual": "corrected no-fee accounting included"
+  },
+  "mechanical_differences_vs_ude_claude": [
+    "This runs the reconstructed calibrated_joint_sim.py engine, not ude_claude/joint_sim.py.",
+    "Supply accrual is included here; exact ude_claude joint_sim.py omitted it.",
+    "Borrow alpha_body=0.010, alpha_tail=0.10 and r_bm=1.6 are not currently exposed as knobs in calibrated_joint_sim.py.",
+    "Per-market supply scale window is applied before each market run, but the pooled supply mean fit in this engine is not byte-identical to the ude_claude per-market-window pooled fit."
+  ]
+}

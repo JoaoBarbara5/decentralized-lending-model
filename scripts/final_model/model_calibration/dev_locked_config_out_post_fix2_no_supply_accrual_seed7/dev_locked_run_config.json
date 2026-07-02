@@ -1,0 +1,60 @@
+{
+  "args": {
+    "split": "validate",
+    "market": "all",
+    "paths": 150,
+    "stride": 24,
+    "origins": null,
+    "seed": 7,
+    "out_dir": "dev_locked_config_out_post_fix2_no_supply_accrual_seed7",
+    "progress": false,
+    "no_supply_accrual": true
+  },
+  "dev_config": {
+    "CBBTC/USDC": {
+      "activity_s": 0.4,
+      "churn_rho": 0.0
+    },
+    "WBTC/USDT": {
+      "activity_s": 0.4,
+      "churn_rho": -0.4
+    },
+    "WBTC/USDC": {
+      "activity_s": 1.2,
+      "churn_rho": 0.0
+    }
+  },
+  "dev_supply_scale_w": {
+    "CBBTC/USDC": 168,
+    "WBTC/USDT": 336,
+    "WBTC/USDC": 168
+  },
+  "global_settings": {
+    "BORROW_CT_BODY_W": 168,
+    "BORROW_CT_TAIL_W": 672,
+    "BORROW_BODY_MARK_W": 336,
+    "BORROW_BODY_ALPHA": 0.01,
+    "BORROW_TAIL_ALPHA": 0.1,
+    "BORROW_R_BM": 1.6,
+    "BORROW_USE_TAIL_GLM": true,
+    "SUPPLY_SCALE_W_BY_MARKET": {
+      "CBBTC/USDC": 168,
+      "WBTC/USDT": 336,
+      "WBTC/USDC": 168
+    },
+    "INCLUDE_SUPPLY_ACCRUAL": false,
+    "W_RHO": 720,
+    "drift_window": 168,
+    "drift_strength": 1.0,
+    "drift_clip": 0.08,
+    "constant_supply_direction": true,
+    "dev_coupling_formula": true,
+    "supply_accrual": "omitted to match original dev joint_sim.py"
+  },
+  "mechanical_differences_vs_ude_claude": [
+    "This runs the reconstructed calibrated_joint_sim.py engine, not ude_claude/joint_sim.py.",
+    "Supply accrual is included here; exact ude_claude joint_sim.py omitted it.",
+    "The same model families/windows/pooling/regularization values are refit here from reconstructed repo data.",
+    "Remaining numerical differences can come from implementation details in empirical pools, exact preprocessing, and random draw order."
+  ]
+}

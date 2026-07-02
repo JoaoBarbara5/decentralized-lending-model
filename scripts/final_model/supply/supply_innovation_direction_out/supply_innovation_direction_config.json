@@ -1,0 +1,27 @@
+{
+  "fit_split": "train only",
+  "eval_split": "validation only; test untouched",
+  "target": "direction of residual innovation after pooled mu: 1{epsilon_t > 0}",
+  "scale_window_h": 168,
+  "mu_model": "pooled Ridge alpha=5.0 on MU_FEATS",
+  "direction_features_dev_v1c": [
+    "net_mom_6h",
+    "net_mom_24h",
+    "spread",
+    "incentive_apr",
+    "xmkt_supply_apy_dev",
+    "coll_ret_24h"
+  ],
+  "models": [
+    "static",
+    "trailing empirical windows",
+    "L2 logistic GLM"
+  ],
+  "metrics": [
+    "Bernoulli NLL",
+    "Brier",
+    "ECE",
+    "AUC",
+    "mean predicted vs observed up frequency"
+  ]
+}

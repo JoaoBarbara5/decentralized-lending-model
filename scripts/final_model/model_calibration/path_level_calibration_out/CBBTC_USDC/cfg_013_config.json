@@ -1,0 +1,12 @@
+{
+  "config_id": 13,
+  "score": 0.19988643019775754,
+  "elapsed_min": 2.6412368178367616,
+  "config_runtime_sec": 11.961903810501099,
+  "activity_s": 0.0,
+  "churn_rho": 0.0,
+  "drift_strength": 0.0,
+  "drift_window": 168,
+  "bs_coupling": false,
+  "bs_window": 720
+}

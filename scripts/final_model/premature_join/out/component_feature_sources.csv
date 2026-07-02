@@ -1,0 +1,88 @@
+component,feature,source
+borrow_body_Bp,coll_ret_1h,known exogenous path / origin context
+borrow_body_Bp,coll_ret_4h,known exogenous path / origin context
+borrow_body_Bp,coll_ret_24h,known exogenous path / origin context
+borrow_body_Bp,abs_ret_24h,known exogenous path / origin context
+borrow_body_Bp,dd_7d,known exogenous path / origin context
+borrow_body_Bp,btc_vol_24h_log,known exogenous path / origin context
+borrow_body_Bp,oracle_div,known exogenous path / origin context
+borrow_body_Bp,gas_avg_log,known exogenous path / origin context
+borrow_body_Bp,gas_stress,known exogenous path / origin context
+borrow_body_Bp,selfx_Bp_1h,simulated borrow/supply history
+borrow_body_Bp,selfx_Bp_6h,simulated borrow/supply history
+borrow_body_Bp,selfx_Bp_24h,simulated borrow/supply history
+borrow_body_Bp,selfx_Bp_168h,simulated borrow/supply history
+borrow_body_Bp,U,simulated shared state
+borrow_body_Bp,U_hi,simulated shared state
+borrow_body_Bp,U_lo,simulated shared state
+borrow_body_Bp,avail_liq,simulated shared state
+borrow_body_Bp,ln_rt,simulated shared state
+borrow_body_Bp,dist_kink,simulated shared state
+borrow_body_Bp,regime,simulated shared state
+borrow_body_Bp,logS,simulated shared state
+borrow_body_Bp,log_age,known exogenous path / origin context
+borrow_body_Bp,xmkt_U_dev,simulated borrow/supply history
+borrow_body_Bp,xmkt_apr_dev,simulated borrow/supply history
+borrow_body_Bp,n_peers,known exogenous path / origin context
+borrow_body_Bp,hour_sin,known exogenous path / origin context
+borrow_body_Bp,hour_cos,known exogenous path / origin context
+borrow_body_Bp,dow_sin,known exogenous path / origin context
+borrow_body_Bp,dow_cos,known exogenous path / origin context
+borrow_body_Bp,dlogS_7d,simulated borrow/supply history
+borrow_body_Bp,dlogS_30d,simulated borrow/supply history
+borrow_body_Bp,proto_logTVL,known exogenous path / origin context
+borrow_body_Bp,proto_act_168h,known exogenous path / origin context
+borrow_body_Bp,own_act_30d_Bp,simulated borrow/supply history
+borrow_body_Bm,coll_ret_1h,known exogenous path / origin context
+borrow_body_Bm,coll_ret_4h,known exogenous path / origin context
+borrow_body_Bm,coll_ret_24h,known exogenous path / origin context
+borrow_body_Bm,abs_ret_24h,known exogenous path / origin context
+borrow_body_Bm,dd_7d,known exogenous path / origin context
+borrow_body_Bm,btc_vol_24h_log,known exogenous path / origin context
+borrow_body_Bm,oracle_div,known exogenous path / origin context
+borrow_body_Bm,gas_avg_log,known exogenous path / origin context
+borrow_body_Bm,gas_stress,known exogenous path / origin context
+borrow_body_Bm,selfx_Bm_1h,simulated borrow/supply history
+borrow_body_Bm,selfx_Bm_6h,simulated borrow/supply history
+borrow_body_Bm,selfx_Bm_24h,simulated borrow/supply history
+borrow_body_Bm,selfx_Bm_168h,simulated borrow/supply history
+borrow_body_Bm,U,simulated shared state
+borrow_body_Bm,U_hi,simulated shared state
+borrow_body_Bm,U_lo,simulated shared state
+borrow_body_Bm,avail_liq,simulated shared state
+borrow_body_Bm,ln_rt,simulated shared state
+borrow_body_Bm,dist_kink,simulated shared state
+borrow_body_Bm,regime,simulated shared state
+borrow_body_Bm,logS,simulated shared state
+borrow_body_Bm,log_age,known exogenous path / origin context
+borrow_body_Bm,xmkt_U_dev,simulated borrow/supply history
+borrow_body_Bm,xmkt_apr_dev,simulated borrow/supply history
+borrow_body_Bm,n_peers,known exogenous path / origin context
+borrow_body_Bm,hour_sin,known exogenous path / origin context
+borrow_body_Bm,hour_cos,known exogenous path / origin context
+borrow_body_Bm,dow_sin,known exogenous path / origin context
+borrow_body_Bm,dow_cos,known exogenous path / origin context
+borrow_body_Bm,dlogS_7d,simulated borrow/supply history
+borrow_body_Bm,dlogS_30d,simulated borrow/supply history
+borrow_body_Bm,proto_logTVL,known exogenous path / origin context
+borrow_body_Bm,proto_act_168h,known exogenous path / origin context
+borrow_body_Bm,own_act_30d_Bm,simulated borrow/supply history
+supply_activity_gate,proto_logTVL,known exogenous path / origin context
+supply_activity_gate,log_age,known exogenous path / origin context
+supply_activity_gate,spread,simulated supply history
+supply_activity_gate,incentive_apr,known exogenous path / origin context
+supply_activity_gate,btc_vol_24h_log,known exogenous path / origin context
+supply_activity_gate,U,simulated shared state
+supply_activity_gate,act_24h,simulated supply history
+supply_conditional_mean,eps_lag1,simulated supply history
+supply_conditional_mean,nm6_norm,simulated supply history
+supply_conditional_mean,spread,simulated supply history
+supply_conditional_mean,incentive_apr,known exogenous path / origin context
+supply_conditional_mean,U,simulated shared state
+supply_conditional_mean,U_hi,simulated shared state
+supply_conditional_mean,ln_rt,simulated shared state
+supply_conditional_mean,log_age,known exogenous path / origin context
+supply_conditional_mean,proto_logTVL,known exogenous path / origin context
+supply_conditional_mean,proto_act_168h,known exogenous path / origin context
+supply_conditional_mean,btc_vol_24h_log,known exogenous path / origin context
+supply_conditional_mean,dd_7d,known exogenous path / origin context

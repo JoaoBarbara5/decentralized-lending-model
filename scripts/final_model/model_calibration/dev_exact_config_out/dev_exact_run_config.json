@@ -1,0 +1,24 @@
+{
+  "source": "ude_claude exact dev modules",
+  "dev_root": "/Users/joao.barbara/ude_claude",
+  "locked_config": {
+    "W_RHO": 720,
+    "RHO_BSOPT": {
+      "cbBTC/USDC": 0.0,
+      "WBTC/USDT": -0.4,
+      "WBTC/USDC": -0.2
+    },
+    "S_BSOPT": {
+      "cbBTC/USDC": 0.4,
+      "WBTC/USDT": 0.0,
+      "WBTC/USDC": 1.2
+    },
+    "borrow_model": "run_grid C1_pooled_pooled frozen selected from leaderboard",
+    "supply_scale_windows": "TE.WBEST",
+    "supply_activity_C": "TE.CA_C",
+    "supply_drift_reanchor": "v1e.WD_ANCHOR=168, LAM_ANCHOR=1.0, CLIP_ANCHOR=0.08",
+    "supply_accrual": "not present in exact ude_claude joint_sim.py"
+  },
+  "radical_mechanism_changes": [],
+  "non_self_contained": true
+}

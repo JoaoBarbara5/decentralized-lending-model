@@ -1,0 +1,11 @@
+{
+  "fit_split": "train only",
+  "tail_quantile": 0.975,
+  "models": {
+    "A": "common xi/common beta per direction",
+    "B": "common xi/per-market beta per direction",
+    "C": "per-market xi/per-market beta"
+  },
+  "lr_tests": "A vs B tests shared beta; B vs C tests shared xi given market beta",
+  "mc_B": 10000
+}

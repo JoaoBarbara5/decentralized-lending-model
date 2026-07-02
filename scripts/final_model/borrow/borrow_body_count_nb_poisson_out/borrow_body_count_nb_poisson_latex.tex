@@ -1,0 +1,16 @@
+\begin{table}
+\caption{Poisson versus negative-binomial diagnostics for borrow body counts on the train split.}
+\label{tab:borrow_body_count_nb_poisson}
+\begin{tabular}{llrrrrlrr}
+\toprule
+market & channel & n_hours & events & mean_count & dispersion & ci & nb_r & lr_nb_vs_poisson \\
+\midrule
+CBBTC/USDC & B+ & 8178 & 1525 & 0.186 & 1.572 & [1.441, 1.721] & 0.369 & 495.096 \\
+CBBTC/USDC & B- & 8178 & 735 & 0.090 & 1.539 & [1.335, 1.815] & 0.208 & 306.037 \\
+WBTC/USDT & B+ & 11292 & 843 & 0.075 & 1.663 & [1.408, 2.066] & 0.147 & 482.262 \\
+WBTC/USDT & B- & 11292 & 542 & 0.048 & 1.734 & [1.542, 1.930] & 0.071 & 513.220 \\
+WBTC/USDC & B+ & 11090 & 2158 & 0.195 & 1.563 & [1.455, 1.682] & 0.393 & 669.869 \\
+WBTC/USDC & B- & 11090 & 1281 & 0.116 & 2.093 & [1.844, 2.370] & 0.135 & 1131.278 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,32 @@
+{
+  "target": "active indicator on ex-accrual supply net_mark",
+  "fit_split": "train",
+  "eval_split": "validate",
+  "models": [
+    "static train frequency",
+    "past-only trailing empirical active frequency",
+    "per-market L2 logistic GLM"
+  ],
+  "features": [
+    "proto_logTVL",
+    "log_age",
+    "spread",
+    "incentive_apr",
+    "btc_vol_24h_log",
+    "U",
+    "act_24h"
+  ],
+  "trailing_windows_h": [
+    72,
+    168,
+    336,
+    720
+  ],
+  "metrics": [
+    "Bernoulli NLL",
+    "Brier",
+    "ECE10",
+    "AUC"
+  ],
+  "test_untouched": true
+}

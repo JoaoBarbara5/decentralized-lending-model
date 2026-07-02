@@ -1,0 +1,3 @@
+config_id,score,activity_s,churn_rho,drift_strength,drift_window,bs_coupling,bs_window
+2,0.047589035667695755,0.0,-0.4,0.5,168,True,720
+1,0.071872940716264,0.0,0.0,0.0,168,False,720

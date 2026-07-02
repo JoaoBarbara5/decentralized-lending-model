@@ -1,0 +1,2 @@
+market,component_id,path_id,score,BORROW_CT_BODY_W,BORROW_CT_TAIL_W,BORROW_R_BM,BORROW_USE_TAIL_GLM,constant_supply_direction,activity_s,churn_rho,drift_strength,bs_coupling
+CBBTC/USDC,1,1,0.08794848624933328,168,336,1.0,False,False,0.4,-0.2,1.0,True

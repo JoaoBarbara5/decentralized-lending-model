@@ -1,0 +1,13 @@
+{
+  "split": "validate",
+  "market": "all",
+  "paths": 80,
+  "stride": 24,
+  "origins": 20,
+  "seed": 77,
+  "full": false,
+  "dev_minimal": false,
+  "max_configs": null,
+  "out_dir": "path_level_calibration_smoke_corrected_out",
+  "progress": true
+}

@@ -1,0 +1,92 @@
+{
+  "scope": "premature join of current standalone borrow and supply plants before supply path corrections/refits",
+  "horizon_hours": 24,
+  "paths": 20,
+  "default_origin_stride_hours": 6,
+  "recomputed_features": {
+    "shared_state": [
+      "logB",
+      "logS",
+      "U",
+      "U_hi",
+      "U_lo",
+      "avail_liq",
+      "dist_kink",
+      "regime",
+      "ln_rt",
+      "borrow_apr",
+      "supply_apy"
+    ],
+    "irm_accounting": [
+      "borrow_accrual",
+      "supply_accrual",
+      "rt_next"
+    ],
+    "borrow_only": [
+      "xmkt_U_dev",
+      "xmkt_apr_dev",
+      "selfx_Bp_1h",
+      "selfx_Bp_6h",
+      "selfx_Bp_24h",
+      "selfx_Bp_168h",
+      "selfx_Bm_1h",
+      "selfx_Bm_6h",
+      "selfx_Bm_24h",
+      "selfx_Bm_168h",
+      "own_act_30d_Bp",
+      "own_act_30d_Bm",
+      "dlogS_7d",
+      "dlogS_30d"
+    ],
+    "supply_only": [
+      "spread",
+      "act_24h",
+      "psi",
+      "eps_lag1",
+      "nm6_norm",
+      "p_up_trailing"
+    ]
+  },
+  "teacher_forced_or_frozen_features": {
+    "exogenous_market_paths": [
+      "oracle_div",
+      "coll_ret_1h",
+      "coll_ret_4h",
+      "coll_ret_24h",
+      "abs_ret_24h",
+      "dd_7d",
+      "btc_vol_24h_log",
+      "gas_avg_log",
+      "gas_stress",
+      "aave_apy",
+      "aave_loan",
+      "incentive_apr",
+      "proto_logTVL",
+      "proto_act_168h",
+      "log_age",
+      "n_peers",
+      "hour_sin",
+      "hour_cos",
+      "dow_sin",
+      "dow_cos"
+    ],
+    "frozen_origin_components": [
+      "borrow body empirical mark pools",
+      "supply residual body empirical pools",
+      "borrow/supply GPD parameters",
+      "tail/body thresholds",
+      "outside Aave leg used in spread baseline"
+    ]
+  },
+  "important_assumptions": [
+    "Supply accrual is added with exact no-fee level accounting: log(1 + U_t * (exp(borrow_apr_t * DT) - 1)).",
+    "Borrow accrual is added as borrow_apr_t * DT in logB.",
+    "Spread is recomputed as simulated in-protocol supply APY minus the known/frozen Aave APY path.",
+    "Borrow logS, dlogS_7d, and dlogS_30d are recomputed from simulated logS where possible; long lags use known pre-origin history.",
+    "Borrow and supply empirical body pools are frozen at forecast origin to avoid using future held-out marks.",
+    "This copied calibration simulator can enable supply path-level corrections m_k, churn rho, drift re-anchor and borrow-supply coupling through PathCalibration.",
+    "The simulator streams origin-level CRPS, interval coverage, median bias, interval width, and PIT values into the output metric table.",
+    "Borrow count sampling uses a numerical safety cap on extreme self-fed NB means in this premature join; remove/refit this once final path calibration is done."
+  ],
+  "component_feature_sources_csv": "/Users/joao.barbara/decentralized-lending-model/scripts/final_model/model_calibration/path_level_calibration_out/component_feature_sources.csv"
+}

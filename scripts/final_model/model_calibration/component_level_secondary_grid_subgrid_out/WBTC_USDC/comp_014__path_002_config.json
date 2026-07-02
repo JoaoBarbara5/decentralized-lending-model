@@ -1,0 +1,36 @@
+{
+  "component_id": 14,
+  "path_id": 2,
+  "score": 0.047669126541551796,
+  "runtime_sec": 10.924803972244263,
+  "component_config": {
+    "BORROW_CT_BODY_W": 168,
+    "BORROW_CT_TAIL_W": 672,
+    "BORROW_R_BM": 1.0,
+    "BORROW_USE_TAIL_GLM": false,
+    "constant_supply_direction": true
+  },
+  "path_config": {
+    "activity_s": 1.2,
+    "churn_rho": 0.0,
+    "drift_strength": 1.0,
+    "drift_window": 168,
+    "drift_clip": 0.08,
+    "bs_coupling": true,
+    "bs_window": 720,
+    "dev_coupling_formula": true,
+    "constant_supply_direction": true
+  },
+  "fixed_choices": {
+    "INCLUDE_SUPPLY_ACCRUAL": true,
+    "BORROW_BODY_MARK_W": 336,
+    "BORROW_BODY_ALPHA": 0.01,
+    "BORROW_TAIL_ALPHA": 0.1,
+    "SUPPLY_ACTIVE_EPS": 0.0001,
+    "SUPPLY_SCALE_W_BY_MARKET": {
+      "CBBTC/USDC": 168,
+      "WBTC/USDT": 336,
+      "WBTC/USDC": 168
+    }
+  }
+}

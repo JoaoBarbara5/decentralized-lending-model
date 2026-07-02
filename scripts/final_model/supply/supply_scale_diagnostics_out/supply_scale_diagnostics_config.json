@@ -1,0 +1,24 @@
+{
+  "component": "supply trailing median scale psi",
+  "fit_split_for_stationarity": "train",
+  "validation_usage": "sequential empirical normalized-mark score only; test untouched",
+  "windows_h": [
+    72,
+    168,
+    336,
+    672,
+    1344
+  ],
+  "rolling_eval_window_h": 336,
+  "selected_final_windows_h": {
+    "CBBTC/USDC": 168,
+    "WBTC/USDT": 336,
+    "WBTC/USDC": 168
+  },
+  "metrics": [
+    "rolling active median abs CV",
+    "q90/q10",
+    "IQR/median",
+    "validation normalized empirical CRPS"
+  ]
+}

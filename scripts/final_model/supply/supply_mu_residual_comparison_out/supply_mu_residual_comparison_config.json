@@ -1,0 +1,38 @@
+{
+  "split_fit": "train active marks only",
+  "split_eval": "train and validation active marks; test untouched",
+  "scale_window_h": 168,
+  "ridge_alpha": 5.0,
+  "features_final_v1d3": [
+    "eps_lag1",
+    "nm6_norm",
+    "spread",
+    "incentive_apr",
+    "U",
+    "U_hi",
+    "ln_rt",
+    "log_age",
+    "proto_logTVL",
+    "proto_act_168h",
+    "btc_vol_24h_log",
+    "dd_7d"
+  ],
+  "models": [
+    "none",
+    "per_market_ridge",
+    "pooled_ridge"
+  ],
+  "target": "e_t = net_mark_t / psi_t on active supply hours",
+  "residual": "epsilon_hat = e_t - mu_hat_t",
+  "diagnostics": [
+    "mean t-test",
+    "RMSE",
+    "MAE",
+    "R2",
+    "ACF(1)",
+    "lag-slope test",
+    "Ljung-Box on squared residuals",
+    "skew",
+    "excess kurtosis"
+  ]
+}

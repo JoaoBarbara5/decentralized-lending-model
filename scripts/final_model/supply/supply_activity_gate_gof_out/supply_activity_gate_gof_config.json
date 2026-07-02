@@ -1,0 +1,21 @@
+{
+  "component": "supply activity gate logistic GLM",
+  "fit_split": "train",
+  "eval_split": "validate",
+  "features": [
+    "proto_logTVL",
+    "log_age",
+    "spread",
+    "incentive_apr",
+    "btc_vol_24h_log",
+    "U",
+    "act_24h"
+  ],
+  "diagnostics": [
+    "decile reliability bins",
+    "ECE10",
+    "Hosmer-Lemeshow grouped statistic",
+    "reliability plot"
+  ],
+  "test_untouched": true
+}

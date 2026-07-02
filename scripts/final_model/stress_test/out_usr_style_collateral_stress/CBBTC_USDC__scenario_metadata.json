@@ -1,0 +1,32 @@
+{
+  "market": "CBBTC/USDC",
+  "market_id": "0x64d65c9a2d91c36d56fbc42d69e979335320169b3df63bf92789e2c8883fcc64",
+  "origin_test_index": 2175,
+  "origin_hour": 1773536400,
+  "origin_U": 0.8281263878392779,
+  "origin_borrow_apr": 0.0300187617685338,
+  "component_id": 10,
+  "path_id": 2,
+  "component_config": {
+    "BORROW_CT_BODY_W": 168,
+    "BORROW_CT_TAIL_W": 336,
+    "BORROW_R_BM": 1.6,
+    "BORROW_USE_TAIL_GLM": false,
+    "constant_supply_direction": true
+  },
+  "path_config": {
+    "activity_s": 0.4,
+    "churn_rho": 0.0,
+    "drift_strength": 1.0,
+    "drift_window": 168,
+    "drift_clip": 0.08,
+    "bs_coupling": true,
+    "bs_window": 720,
+    "dev_coupling_formula": true,
+    "constant_supply_direction": true
+  },
+  "K": 300,
+  "H": 24,
+  "scenario": "USR-style collateral multiplier applied to BTC collateral/oracle features",
+  "interpretation": "qualitative counterfactual stress, not a statistical backtest"
+}

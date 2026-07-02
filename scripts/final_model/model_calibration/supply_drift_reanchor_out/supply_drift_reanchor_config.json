@@ -1,0 +1,8 @@
+{
+  "recent_drift_window_hours": 168,
+  "forecast_horizon_hours": 24,
+  "origin_stride_hours": 24,
+  "recent_drift": "24 * mean(net_mark over previous 168h)",
+  "target": "sum of net_mark over next 24h, using non-overlapping origins",
+  "purpose": "motivate local-level post-path re-anchor; no simulation used"
+}

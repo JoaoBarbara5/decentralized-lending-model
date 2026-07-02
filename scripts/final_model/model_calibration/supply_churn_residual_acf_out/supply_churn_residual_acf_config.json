@@ -1,0 +1,8 @@
+{
+  "split": "validate",
+  "mu_fit": "pooled Ridge fitted on train only",
+  "scaled_flow": "e_t = net_mark_t / psi_t, with psi_t causal trailing median",
+  "post_mu_residual": "e_t - active_t * mu_hat_t",
+  "lag1_p_value": "large-sample normal approximation for lag-1 correlation",
+  "purpose": "diagnose residual serial dependence left after conditional-location model"
+}

@@ -1,0 +1,18 @@
+{
+  "split_fit": "train only",
+  "body_eval_split": "validation body marks only; test untouched",
+  "scale_window_h": 168,
+  "tail_quantile_per_direction": 0.975,
+  "mu_model": "pooled Ridge alpha=5.0",
+  "tail_model": "per-market, per-direction GPD fitted by MLE on exceedances over q=0.975",
+  "body_models": [
+    "global/static empirical train body",
+    "trailing empirical body windows"
+  ],
+  "pooled_tail_pit_ad": {
+    "n": 319,
+    "A2": 0.6114598798534985,
+    "mc_p": 0.6376362363763624,
+    "mc_B": 10000
+  }
+}

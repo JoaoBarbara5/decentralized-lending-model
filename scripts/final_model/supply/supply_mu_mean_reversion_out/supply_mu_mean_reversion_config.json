@@ -1,0 +1,13 @@
+{
+  "split": "train only",
+  "target": "current active normalized supply mark e_t = net_mark_t / psi_t",
+  "predictor": "previous-hour normalized mark e_{t-1}, matching eps_lag1 in the conditional-location model",
+  "rows_used": "current active hours only; previous hour may be inactive and then contributes near zero",
+  "test": "OLS slope/t-test and Pearson correlation for e_t = alpha + beta e_{t-1} + error",
+  "alternative_interpretation": "negative beta/correlation indicates short-run mean reversion/cancellation",
+  "scale_windows_h": {
+    "CBBTC/USDC": 168,
+    "WBTC/USDT": 336,
+    "WBTC/USDC": 168
+  }
+}

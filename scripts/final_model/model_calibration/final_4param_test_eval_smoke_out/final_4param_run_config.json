@@ -1,0 +1,45 @@
+{
+  "fit_train_val": true,
+  "paths": 30,
+  "stride": 24,
+  "origins": 5,
+  "seed": 123,
+  "selected_path": {
+    "CBBTC/USDC": {
+      "activity_s": 0.4,
+      "churn_rho": -0.2,
+      "drift_strength": 1.0,
+      "bs_coupling": true
+    },
+    "WBTC/USDC": {
+      "activity_s": 1.2,
+      "churn_rho": -0.2,
+      "drift_strength": 1.0,
+      "bs_coupling": true
+    },
+    "WBTC/USDT": {
+      "activity_s": 1.2,
+      "churn_rho": 0.0,
+      "drift_strength": 1.0,
+      "bs_coupling": true
+    }
+  },
+  "component_constants": {
+    "BORROW_CT_BODY_W": 672,
+    "BORROW_CT_TAIL_W": 672,
+    "BORROW_BODY_MARK_W": 336,
+    "BORROW_BODY_ALPHA": 0.01,
+    "BORROW_TAIL_ALPHA": 0.1,
+    "BORROW_R_BM": 1.0,
+    "BORROW_USE_TAIL_GLM": false,
+    "SUPPLY_ACTIVE_EPS": 0.0001,
+    "SUPPLY_SCALE_W_BY_MARKET": {
+      "CBBTC/USDC": 168,
+      "WBTC/USDT": 336,
+      "WBTC/USDC": 168
+    },
+    "SUPPLY_DIRECTION_W": 72,
+    "SUPPLY_BODY_MARK_W": 72,
+    "INCLUDE_SUPPLY_ACCRUAL": true
+  }
+}

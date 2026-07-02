@@ -1,0 +1,21 @@
+\begin{tabular}{lllllllllll}
+\toprule
+market & model & window\_h & n\_val & obs\_rate & pred\_rate & nll & brier & ece10 & auc & n\_features \\
+\midrule
+CBBTC/USDC & static &  & 2726 & 0.7964 & 0.4747 & 0.7245 & 0.2656 & 0.3217 & 0.5 & nan \\
+CBBTC/USDC & trailing\_168h & 168 & 2726 & 0.7964 & 0.7917 & 0.4787 & 0.1529 & 0.01683 & 0.6614 & nan \\
+CBBTC/USDC & trailing\_336h & 336 & 2726 & 0.7964 & 0.7895 & 0.4811 & 0.1537 & 0.01734 & 0.6494 & nan \\
+CBBTC/USDC & trailing\_720h & 720 & 2726 & 0.7964 & 0.7846 & 0.4922 & 0.1579 & 0.01542 & 0.6176 & nan \\
+CBBTC/USDC & logistic\_glm &  & 2726 & 0.7964 & 0.7784 & 0.4699 & 0.1506 & 0.03937 & 0.6978 & 7 \\
+WBTC/USDT & static &  & 3764 & 0.5818 & 0.2387 & 0.9476 & 0.3611 & 0.3432 & 0.5 & nan \\
+WBTC/USDT & trailing\_168h & 168 & 3764 & 0.5818 & 0.5854 & 0.6686 & 0.2377 & 0.02569 & 0.5982 & nan \\
+WBTC/USDT & trailing\_336h & 336 & 3764 & 0.5818 & 0.5893 & 0.6776 & 0.242 & 0.03071 & 0.5603 & nan \\
+WBTC/USDT & trailing\_720h & 720 & 3764 & 0.5818 & 0.5858 & 0.6804 & 0.2436 & 0.01619 & 0.5373 & nan \\
+WBTC/USDT & logistic\_glm &  & 3764 & 0.5818 & 0.517 & 0.6496 & 0.2293 & 0.06483 & 0.6595 & 7 \\
+WBTC/USDC & static &  & 3697 & 0.4652 & 0.3632 & 0.7125 & 0.2592 & 0.102 & 0.5 & nan \\
+WBTC/USDC & trailing\_168h & 168 & 3697 & 0.4652 & 0.4766 & 0.6315 & 0.2185 & 0.06591 & 0.7014 & nan \\
+WBTC/USDC & trailing\_336h & 336 & 3697 & 0.4652 & 0.4854 & 0.6547 & 0.2311 & 0.06721 & 0.6573 & nan \\
+WBTC/USDC & trailing\_720h & 720 & 3697 & 0.4652 & 0.4958 & 0.6969 & 0.251 & 0.07586 & 0.5818 & nan \\
+WBTC/USDC & logistic\_glm &  & 3697 & 0.4652 & 0.5924 & 0.5968 & 0.2057 & 0.1271 & 0.7866 & 7 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,7 @@
+{
+  "split": "train",
+  "horizon_hours": 24,
+  "activity_definition": "abs(net_mark) > 1e-12",
+  "blocks": "non-overlapping 24h blocks",
+  "dispersion_ratio": "Var(observed 24h active count) / (24*p*(1-p))"
+}

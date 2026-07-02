@@ -1,0 +1,13 @@
+{
+  "split": "validate",
+  "market": "all",
+  "paths": 150,
+  "stride": 24,
+  "origins": 3,
+  "seed": 123,
+  "full": false,
+  "dev_minimal": true,
+  "max_configs": null,
+  "out_dir": "/Users/joao.barbara/decentralized-lending-model/scripts/final_model/model_calibration/path_level_calibration_devminimal_out",
+  "progress": true
+}
