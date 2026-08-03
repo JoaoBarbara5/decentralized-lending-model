@@ -262,6 +262,17 @@ class PathCalibration:
     bs_window: int = 720
     dev_coupling_formula: bool = False
     constant_supply_direction: bool = False
+    # --- borrow-side path correctors (default off => delivered behaviour unchanged) ---
+    # Mirror the supply layer, adapted to borrow being PER-CHANNEL: a per-path lognormal
+    # multiplier on each channel's count intensity (activity clustering), and a cumulative
+    # Δlog B drift re-anchor onto recent realized borrow drift.
+    borrow_activity_s: float = 0.0
+    borrow_drift_strength: float = 0.0
+    borrow_drift_window: int = 168
+    borrow_drift_clip: float = 0.08
+    # coupling STRENGTH multiplier on the estimated rho_bs (default 1.0 => unchanged). Scales the
+    # data-estimated B<->S correlation to tighten U via cancellation while preserving marginals.
+    coupling_strength: float = 1.0
 
 
 def fit_calibration_once() -> Calibration:
@@ -382,14 +393,13 @@ def train_tail_rates() -> dict[str, float]:
 def load_borrow_gpd(id_to_name: dict[str, str]) -> dict[tuple[str, str], dict[str, float]]:
     p = SCRIPT_DIR.parent / "borrow" / "borrow_tail_gpd_gof_out" / "borrow_tail_gpd_pit_by_group.csv"
     d = pd.read_csv(p)
-    ev_parts = []
-    for sp in ["train", "validate", "test"]:
-        ev_path = SCRIPT_DIR.parent / "borrow" / f"borrow_log_increments_{sp}.csv"
-        if ev_path.exists():
-            ev_parts.append(pd.read_csv(ev_path))
+    # The numerical tail cap is part of the fitted simulation law. Estimate it
+    # from training data only so validation and test extremes cannot influence
+    # their own simulated distributions.
+    train_events = SCRIPT_DIR.parent / "borrow" / "borrow_log_increments_train.csv"
     ev = None
-    if ev_parts:
-        ev = pd.concat(ev_parts, ignore_index=True)
+    if train_events.exists():
+        ev = pd.read_csv(train_events)
         ev["abs_xi"] = pd.to_numeric(ev["log_increment"], errors="coerce").abs()
     out = {}
     for _, r in d.iterrows():
@@ -675,14 +685,44 @@ def buf_scale_many(buf: np.ndarray, fallback: float, W: int = SUPPLY_SCALE_W) ->
     return np.where(np.isfinite(psi), np.maximum(psi, 1e-3), max(float(fallback), 1e-3))
 
 
+RETURN_COLS = {"coll_ret_1h", "coll_ret_4h", "coll_ret_24h"}  # signed returns: no-info value is ~0
+
+
 def make_dynamic_features_numpy(static: dict[str, np.ndarray], t: int, logB: np.ndarray, logS: np.ndarray,
                                 rt: np.ndarray, peerU: float, peerApr: float, aave_apy: float,
                                 bcnt_hist: dict[str, np.ndarray], smark_hist: np.ndarray,
                                 logS_history: np.ndarray, fallback_psi: float,
                                 supply_scale_w: int = SUPPLY_SCALE_W,
-                                sx_caps: dict[str, np.ndarray] | None = None) -> dict[str, np.ndarray]:
+                                sx_caps: dict[str, np.ndarray] | None = None,
+                                freeze_exog: bool = False, origin: int | None = None,
+                                exog_override: dict | None = None) -> dict[str, np.ndarray]:
     Kp = len(logB)
-    feat = {c: np.full(Kp, v[t], dtype=float) for c, v in static.items()}
+    if exog_override is not None:
+        # scenario / reverse-stress: prescribe named exogenous columns' forward path; freeze the rest
+        # at the origin (like the forecasting test), advance calendar. Endogenous state still live.
+        step = 0 if origin is None else t - origin
+        feat = {}
+        for c, v in static.items():
+            if c in exog_override:
+                arr = np.asarray(exog_override[c], dtype=float)
+                feat[c] = np.full(Kp, float(arr[min(max(step, 0), len(arr) - 1)]), dtype=float)
+            elif c in TIME:
+                feat[c] = np.full(Kp, v[t], dtype=float)
+            else:
+                feat[c] = np.full(Kp, v[origin], dtype=float)
+    elif freeze_exog:
+        # forecasting test: exogenous drivers are NOT known ahead. Freeze level covariates at the
+        # origin (persistence), zero signed returns (no-info mean), and let calendar advance (known).
+        feat = {}
+        for c, v in static.items():
+            if c in TIME:
+                feat[c] = np.full(Kp, v[t], dtype=float)
+            elif c in RETURN_COLS:
+                feat[c] = np.zeros(Kp, dtype=float)
+            else:
+                feat[c] = np.full(Kp, v[origin], dtype=float)
+    else:
+        feat = {c: np.full(Kp, v[t], dtype=float) for c, v in static.items()}
     B = np.exp(logB)
     S = np.exp(logS)
     U = np.clip(B / np.maximum(S, EPS), 1e-6, 0.999)
@@ -751,9 +791,11 @@ def sample_from_pool(rng, pool: np.ndarray, n: int) -> np.ndarray:
 def get_borrow_events() -> pd.DataFrame:
     global BORROW_EVENTS_CACHE
     if BORROW_EVENTS_CACHE is None:
-        p_train = SCRIPT_DIR.parent / "borrow" / "borrow_log_increments_train.csv"
-        p_val = SCRIPT_DIR.parent / "borrow" / "borrow_log_increments_validate.csv"
-        ev = pd.concat([pd.read_csv(p_train), pd.read_csv(p_val)], ignore_index=True)
+        paths = [
+            SCRIPT_DIR.parent / "borrow" / f"borrow_log_increments_{split}.csv"
+            for split in ("train", "validate", "test")
+        ]
+        ev = pd.concat([pd.read_csv(path) for path in paths if path.exists()], ignore_index=True)
         ev["model_hour"] = pd.to_numeric(ev["model_hour"], errors="coerce")
         ev["abs_xi"] = ev["log_increment"].abs()
         BORROW_EVENTS_CACHE = ev
@@ -763,8 +805,9 @@ def get_borrow_events() -> pd.DataFrame:
 def origin_borrow_pools(market: str, ch: str, tail_params: dict, origin_hour: int) -> np.ndarray:
     """Borrow body empirical pool frozen at forecast origin, strictly past-only.
 
-    Uses train marks plus validation marks before origin_hour. If the recent origin-window
-    body pool is too small, falls back to all past body marks, never future marks.
+    Uses all marks observed strictly before ``origin_hour``, including earlier
+    observations from the evaluation split. If the recent origin-window body
+    pool is too small, it falls back to past marks only; future marks never enter.
     """
     events = get_borrow_events()
     lab = "B+" if ch == "Bp" else "B-"
@@ -839,7 +882,14 @@ def build_supply_residual_history(market: str, train: pd.DataFrame, val_prefix: 
 
 def simulate_one_market(mid: str, split: str, seed: int, cal: Calibration, n_origins: int | None = None,
                         stride: int = 6, progress: bool = False,
-                        path_cal: PathCalibration | None = None) -> pd.DataFrame:
+                        path_cal: PathCalibration | None = None,
+                        panel_splits: list[str] | None = None, train_boundary: int | None = None,
+                        origins_override: list[int] | None = None, freeze_exog: bool = False,
+                        path_sink: list | None = None, supply_perturb_raw: float = 0.0,
+                        exog_override: dict | None = None) -> pd.DataFrame:
+    # Walk-forward extension (backward compatible): when panel_splits/origins_override are supplied the
+    # full train+val+test panel is loaded and an explicit list of GLOBAL origin indices is used, so a
+    # rolling re-calibration harness can select on past windows that span the val/test boundary.
     if path_cal is None:
         path_cal = PathCalibration()
     id_to_name = cal.id_to_name
@@ -856,12 +906,17 @@ def simulate_one_market(mid: str, split: str, seed: int, cal: Calibration, n_ori
     s_resid_mix = cal.s_resid_mix
 
     # Full known feature paths. Combined is used for targets/known exogenous context.
-    bfull, bspans = concat_splits("borrow_features", mid, ["train", split])
-    sfull, sspans = concat_splits("supply_features", mid, ["train", split])
-    cfull, cspans = concat_splits("combined_features", mid, ["train", split])
-    target_slice = bspans[split]
-    start = target_slice.start
-    stop = target_slice.stop
+    splits = panel_splits if panel_splits is not None else ["train", split]
+    bfull, bspans = concat_splits("borrow_features", mid, splits)
+    sfull, sspans = concat_splits("supply_features", mid, splits)
+    cfull, cspans = concat_splits("combined_features", mid, splits)
+    if panel_splits is not None:
+        start = int(train_boundary)          # train boundary => train-only EVT thresholds
+        stop = len(cfull)
+    else:
+        target_slice = bspans[split]
+        start = target_slice.start
+        stop = target_slice.stop
     # Peer baselines are known/frozen outside paths implied by observed panel.
     peerU = bfull["U"].to_numpy(float) - bfull["xmkt_U_dev"].to_numpy(float)
     peerApr = bfull["borrow_apr"].to_numpy(float) - bfull["xmkt_apr_dev"].to_numpy(float)
@@ -908,9 +963,12 @@ def simulate_one_market(mid: str, split: str, seed: int, cal: Calibration, n_ori
             bt_train_pred[ch] = np.full(len(bfull), tail_rates[ch])
         bt_obs[ch] = bfull[f"tail_cnt_{ch}"].fillna(0).to_numpy(float)
 
-    origins = list(range(start, stop - H, stride))
-    if n_origins is not None:
-        origins = origins[:n_origins]
+    if origins_override is not None:
+        origins = [int(o) for o in origins_override]
+    else:
+        origins = list(range(start, stop - H, stride))
+        if n_origins is not None:
+            origins = origins[:n_origins]
 
     rows = []
     logS_known = cfull["logS"].to_numpy(float)
@@ -920,7 +978,10 @@ def simulate_one_market(mid: str, split: str, seed: int, cal: Calibration, n_ori
             print(f"[{market}] origin {oi}/{n_orig} hour={int(cfull.loc[o, 'hour'])} paths={K}", flush=True)
         # Warm-start histories from actual data strictly before origin.
         logB = np.full(K, float(cfull.loc[o, "logB"]))
-        logS = np.full(K, float(cfull.loc[o, "logS"]))
+        logS0 = float(cfull.loc[o, "logS"])
+        if supply_perturb_raw:   # deposit adds to initial supply (raw on-chain units); dilutes U0 = B/(S+a)
+            logS0 = float(np.log(np.exp(logS0) + supply_perturb_raw))
+        logS = np.full(K, logS0)
         rt = np.full(K, float(cfull.loc[o, "ln_rt"]))
         bcnt_hist = {}
         for ch in ["Bp", "Bm"]:
@@ -990,7 +1051,8 @@ def simulate_one_market(mid: str, split: str, seed: int, cal: Calibration, n_ori
             ok = np.isfinite(b_innov) & np.isfinite(s_innov)
             if ok.sum() >= 48 and np.std(b_innov[ok]) > EPS and np.std(s_innov[ok]) > EPS:
                 rho_bs = float(np.corrcoef(b_innov[ok], s_innov[ok])[0, 1])
-            rho_bs = float(np.clip(rho_bs, -0.8, 0.8))
+            rho_bs = float(np.clip(rho_bs, -0.8, 0.8))                       # data-estimated correlation
+            rho_bs = float(np.clip(path_cal.coupling_strength * rho_bs, -0.98, 0.98))  # imposed strength
 
         if path_cal.drift_strength > 0:
             w = int(path_cal.drift_window)
@@ -999,14 +1061,30 @@ def simulate_one_market(mid: str, split: str, seed: int, cal: Calibration, n_ori
         else:
             drift_ref = 0.0
 
-        simB = np.zeros((K, H + 1)); simS = np.zeros((K, H + 1))
-        simB[:, 0] = logB; simS[:, 0] = logS
+        # borrow per-channel path clustering multiplier (held over the 24h path), and the
+        # borrow cumulative drift reference (recent realized hourly Δlog B, scaled to 24h).
+        if path_cal.borrow_activity_s > 0:
+            borrow_mult = {ch: rng.lognormal(-0.5 * path_cal.borrow_activity_s ** 2,
+                                             path_cal.borrow_activity_s, K) for ch in ["Bp", "Bm"]}
+        else:
+            borrow_mult = {ch: np.ones(K) for ch in ["Bp", "Bm"]}
+        if path_cal.borrow_drift_strength > 0:
+            wb = int(path_cal.borrow_drift_window)
+            b_recent = np.diff(cfull["logB"].to_numpy(float)[max(0, o - wb):o + 1])
+            borrow_drift_ref = float(np.mean(b_recent) * H) if len(b_recent) else 0.0
+        else:
+            borrow_drift_ref = 0.0
+
+        simB = np.zeros((K, H + 1)); simS = np.zeros((K, H + 1)); simR = np.zeros((K, H + 1))
+        simB[:, 0] = logB; simS[:, 0] = logS; simR[:, 0] = rt
         for h in range(H):
             t = o + h
-            feat = make_dynamic_features_numpy(static, t, logB, logS, rt, float(peerU[t]), float(peerApr[t]),
-                                               float(aave[t]), bcnt_hist, smark_hist, logS_known,
+            xt = o if freeze_exog else t   # peer/aave levels frozen at origin under the forecasting test
+            feat = make_dynamic_features_numpy(static, t, logB, logS, rt, float(peerU[xt]), float(peerApr[xt]),
+                                               float(aave[xt]), bcnt_hist, smark_hist, logS_known,
                                                fallback_psi[market], cal.supply_scale_w[market],
-                                               sx_caps={ch: b_models[ch].sx_max for ch in ["Bp", "Bm"]})
+                                               sx_caps={ch: b_models[ch].sx_max for ch in ["Bp", "Bm"]},
+                                               freeze_exog=freeze_exog, origin=o, exog_override=exog_override)
             U = np.asarray(feat["U"], dtype=float)
             apr = np.asarray(feat["borrow_apr"], dtype=float)
             borrow_accr = apr * DT
@@ -1029,14 +1107,14 @@ def simulate_one_market(mid: str, split: str, seed: int, cal: Calibration, n_ori
                 if not np.isfinite(fallback_lam) or fallback_lam <= 0:
                     fallback_lam = 1e-6
                 lam_body = np.where(np.isfinite(lam_body), lam_body, fallback_lam)
-                lam_body = np.maximum(lam_body, 1e-12) * c_body_origin[ch]
+                lam_body = np.maximum(lam_body, 1e-12) * c_body_origin[ch] * borrow_mult[ch]
                 if cal.b_tail_models is not None:
                     lam_tail = cal.b_tail_models[ch].predict_from_feature_dict(feat, market_i)
                     fallback_tail = float(tail_rates[ch])
                     lam_tail = np.where(np.isfinite(lam_tail), lam_tail, fallback_tail)
-                    lam_tail = np.maximum(lam_tail, 1e-12) * c_tail_origin[ch]
+                    lam_tail = np.maximum(lam_tail, 1e-12) * c_tail_origin[ch] * borrow_mult[ch]
                 else:
-                    lam_tail = np.full(K, tail_rates[ch] * c_tail_origin[ch])
+                    lam_tail = tail_rates[ch] * c_tail_origin[ch] * borrow_mult[ch]
                 nb, nt = sample_borrow_counts(rng, lam_body, b_models[ch].r, lam_tail)
                 sums = np.zeros(K)
                 tp = b_gpd[(market, ch)]
@@ -1124,6 +1202,11 @@ def simulate_one_market(mid: str, split: str, seed: int, cal: Calibration, n_ori
             eps_active_hist = np.column_stack([eps_active_hist[:, 1:], A.astype(float)])
             simB[:, h + 1] = logB
             simS[:, h + 1] = logS
+            simR[:, h + 1] = rt
+
+        if path_sink is not None:   # dump hourly K-paths for this origin (plotting)
+            path_sink.append(dict(origin=int(o), origin_hour=int(cfull.loc[o, "hour"]),
+                                  logB=simB.copy(), logS=simS.copy(), rt=simR.copy()))
 
         obsB = float(cfull.loc[o + H, "logB"] - cfull.loc[o, "logB"])
         obsS = float(cfull.loc[o + H, "logS"] - cfull.loc[o, "logS"])
@@ -1133,6 +1216,10 @@ def simulate_one_market(mid: str, split: str, seed: int, cal: Calibration, n_ori
             shift = float(path_cal.drift_strength) * (drift_ref - float(np.median(sim_dS)))
             shift = float(np.clip(shift, -float(path_cal.drift_clip), float(path_cal.drift_clip)))
             sim_dS = sim_dS + shift
+        if path_cal.borrow_drift_strength > 0:
+            shiftB = float(path_cal.borrow_drift_strength) * (borrow_drift_ref - float(np.median(sim_dB)))
+            shiftB = float(np.clip(shiftB, -float(path_cal.borrow_drift_clip), float(path_cal.borrow_drift_clip)))
+            sim_dB = sim_dB + shiftB
 
         for series, obs, sim in [("B", obsB, sim_dB), ("S", obsS, sim_dS), ("U", obsB - obsS, sim_dB - sim_dS)]:
             q = np.quantile(sim, [0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95])

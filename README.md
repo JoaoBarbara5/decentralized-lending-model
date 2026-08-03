@@ -1,105 +1,154 @@
-# Decentralized Lending Model
+# Decentralized Lending Market Simulator
 
-This repository contains the empirical code and generated data products for the thesis:
+Code, data products, and empirical artifacts for the thesis:
 
-**Probabilistic Forecasting of Decentralized Lending Markets: A Grey-Box Simulator for Short-Horizon Dynamics in Morpho Blue**
+**Probabilistic Simulation of Decentralized Lending Markets: A Grey-Box
+Simulator for Short-Horizon Dynamics in Morpho Blue**
 
-The thesis asks whether decentralized lending-market dynamics can be forecast with a grey-box probabilistic simulator: protocol accounting and the interest-rate mechanism are treated as known structure, while borrower and supplier behavior is learned from historical data. The empirical focus is three tokenized-BTC collateral markets on Morpho Blue:
+The project develops a grey-box Monte Carlo simulator for isolated Morpho Blue
+lending markets. Protocol accounting, utilization, interest accrual, liquidity
+constraints, and the adaptive interest-rate mechanism are imposed explicitly.
+Borrower and supplier activity are learned from historical market and exogenous
+data as discrete, heavy-tailed stochastic flows.
 
-- `WBTC/USDC`
-- `cbBTC/USDC`
-- `WBTC/USDT`
+The empirical study focuses on three tokenized-BTC collateral markets:
 
-The model reconstructs hourly market states, learns discrete heavy-tailed borrow and supply flow components, joins them in a closed-loop simulator, calibrates 24-hour path distributions on validation data, and evaluates the validation-selected model on a held-out test split.
+- cbBTC/USDC;
+- WBTC/USDT;
+- WBTC/USDC.
 
-## Thesis Connection
+The final thesis is available as [thesis.pdf](thesis.pdf). A compact overview is
+available as [OnePager.pdf](OnePager.pdf).
 
-The thesis studies short-horizon market-state uncertainty rather than point prediction. It models borrowing and supply as event-driven stochastic processes, then embeds them inside deterministic protocol mechanics: balances, utilization, interest accrual, and the adaptive interest-rate response.
+## Research workflow
 
-In thesis terms, this repository covers:
+The repository supports the complete study pipeline:
 
-- data reconstruction and 60/20/20 chronological train/validation/test splits;
-- raw market diagnostics and diffusion-baseline rejection tests;
-- borrow-side count, mark, and tail-law diagnostics;
-- supply-side activity, direction, scale, conditional-location, and tail-law diagnostics;
-- joint borrow-supply simulation;
-- path-level calibration and final held-out test evaluation;
-- qualitative collateral stress experiments used as exploratory analysis.
+1. reconstruct hourly market states from decoded on-chain events;
+2. apply chronological 60/20/20 train, validation, and test splits;
+3. diagnose market selection and temporal resolution;
+4. test and reject utilization and conditional Gaussian diffusion baselines;
+5. estimate borrow count, mark, and extreme-tail components;
+6. estimate supply activity, scale, location, direction, and tail components;
+7. combine both participant-flow plants with deterministic protocol mechanics;
+8. calibrate recursive 24-hour path distributions, including rolling
+   recalibration;
+9. compare the simulator median with persistence, ARIMA, and ARIMAX forecasts;
+10. test whether interval width and simulated tail probability identify future
+    instability;
+11. run qualitative counterfactual collateral-stress scenarios.
 
-The core empirical conclusion reflected by the scripts is that the grey-box simulator can generate calibrated short-horizon distributions in stable regimes, but out-of-sample performance remains regime-dependent, with borrow-channel instability limiting reliability in at least one market.
+The primary outputs are distributions of 24-hour borrowing, supply, and
+utilization paths rather than point forecasts alone.
 
-## Repository Layout
+## Repository structure
 
 ```text
 data/
-  borrow_features/          Borrow-side hourly panels and manifest
-  supply_features/          Supply-side hourly panels and manifest
-  combined_features/        Unified borrow/supply panels used by joint simulation
-  decoded_data/             Decoded inputs and external covariates
+  decoded_data/             Decoded market data and external covariates
+  market_hourly_grid/       Reconstructed hourly protocol states
+  market_hourly_filtered/   Stabilized hourly market samples
+  market_events_hourly/     Accrual-aware participant events
+  borrow_features/          Borrow panels split into train/validate/test
+  supply_features/          Supply panels split into train/validate/test
+  combined_features/        Aligned panels used by the joint simulator
 
 scripts/
-  data_engineering/         Raw state/event reconstruction and feature building
-  data_analysis/            Market-selection and raw-process diagnostics
-  diffusion/                Bertucci-style utilization diffusion fit helpers
-  conditional_diffusion/    Gaussian drift-diffusion log-flow misspecification tests
-  jump_diff/                EVT threshold and body-only diffusion diagnostics
+  data_engineering/         State reconstruction and feature construction
+  data_analysis/            Market and temporal-resolution diagnostics
+  diffusion/                Bertucci-style utilization diffusion utilities
+  conditional_diffusion/    Conditional Gaussian diffusion diagnostics
+  jump_diff/                EVT threshold and tail-removed diffusion studies
   final_model/
-    borrow/                 Borrow component diagnostics and fitted-law tests
-    supply/                 Supply component diagnostics and fitted-law tests
-    premature_join/         Early joint simulator/audit implementation
-    model_calibration/      Joint simulator, calibration grids, test evaluation
-    stress_test/            Qualitative collateral stress scenarios
+    borrow/                 Borrow count, mark, and GPD-tail studies
+    supply/                 Supply activity, scale, location, and tail studies
+    model_calibration/      Main simulator and calibration mechanisms
+    calibration_comparison/ Staged composition/static/rolling evaluation
+    rolling_recalibration/  Walk-forward calibration and path generation
+    forecasting/            ARIMA/ARIMAX selection and test comparison
+    risk_diagnostics/       Width and tail-probability risk experiments
+    stress_test/            Qualitative collateral-stress experiments
+    premature_join/         Earlier joint-model audit implementation
+
+pure_diffusion.ipynb        Bertucci residual diagnostics retained as a notebook
+requirements.txt            Python dependencies
+thesis.pdf                  Final submitted thesis
 ```
 
-## Data Flow
+`scripts/final_model/DELIVERY_ARTIFACTS.md` maps the principal thesis results
+to their saved repository outputs.
 
-The intended data pipeline is:
+## Environment
 
-1. Reconstruct hourly market states from decoded on-chain data.
-2. Build event-level borrow/supply records.
-3. Build borrow and supply hourly feature panels.
-4. Combine panels for joint simulation.
-5. Fit and validate component models on `train` and `validate`.
-6. Calibrate joint 24-hour path distributions on `validate`.
-7. Evaluate validation-selected configurations on `test`.
-
-The generated panel manifests summarize the current data:
-
-- `data/borrow_features/MANIFEST.md`: 7 markets, 50 borrow-side columns, chronological 60/20/20 split.
-- `data/supply_features/MANIFEST.md`: 7 markets, 81 supply-side columns, chronological 60/20/20 split.
-- `data/combined_features/MANIFEST.csv`: 82-column combined panels for train, validation, and test.
-
-## Main Reproduction Path
-
-The following order matches the thesis logic. Some scripts assume upstream data files already exist.
+Python 3.11 or newer is recommended.
 
 ```bash
-# Data reconstruction and panels
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+The main dependencies are NumPy, pandas, SciPy, scikit-learn, statsmodels,
+Matplotlib, PyArrow, and tqdm.
+
+Run commands from the repository root. Full Monte Carlo searches can be
+computationally expensive; the saved result files allow inspection without
+rerunning them.
+
+## Data reconstruction
+
+Generated panels are already included. To rebuild them from the decoded inputs:
+
+```bash
 python scripts/data_engineering/build_hourly_market_grid.py
 python scripts/data_engineering/filter_hourly_markets.py
 python scripts/data_engineering/build_market_events.py
 python scripts/data_engineering/build_borrow_features.py
 python scripts/data_engineering/build_supply_features.py
 python scripts/data_engineering/build_combined_features.py
+```
 
-# Descriptive and baseline diagnostics
+The feature manifests under `data/borrow_features/`, `data/supply_features/`,
+and `data/combined_features/` describe the resulting panels.
+
+## Diagnostics and diffusion baselines
+
+```bash
 python scripts/data_analysis/assess_market_selection.py
 python scripts/data_analysis/variance_ratio_utilization.py
 python scripts/data_analysis/variance_ratio_balances.py
-python scripts/conditional_diffusion/gaussian_diffusion_logflow_misspecification.py
-python scripts/jump_diff/body_only_gaussian_diffusion.py
+python scripts/data_analysis/utilization_abs_delta_dependence.py
 
-# Borrow plant
+python scripts/diffusion/bertucci_daily.py
+python scripts/diffusion/bertucci_hourly.py
+python scripts/conditional_diffusion/gaussian_diffusion_logflow_misspecification.py
+python scripts/jump_diff/evt_threshold_stability.py
+python scripts/jump_diff/body_only_gaussian_diffusion.py
+```
+
+The additional Bertucci residual table and plots used in the appendix remain
+in `pure_diffusion.ipynb`.
+
+## Participant-flow component studies
+
+### Borrow plant
+
+```bash
 python scripts/final_model/borrow/build_borrow_log_increment_events.py
-python scripts/final_model/borrow/borrow_tail_gpd_pooling_lrt.py
-python scripts/final_model/borrow/borrow_tail_gpd_pit_gof.py
-python scripts/final_model/borrow/borrow_tail_count_pooling_lrt.py
-python scripts/final_model/borrow/borrow_body_mark_parametric_gof.py
-python scripts/final_model/borrow/borrow_body_mark_window_scoring.py
 python scripts/final_model/borrow/borrow_body_count_nb_poisson.py
 python scripts/final_model/borrow/borrow_body_count_intensity_comparison.py
+python scripts/final_model/borrow/borrow_body_mark_parametric_gof.py
+python scripts/final_model/borrow/borrow_body_mark_window_scoring.py
+python scripts/final_model/borrow/borrow_tail_count_pooling_lrt.py
+python scripts/final_model/borrow/borrow_tail_gpd_pooling_lrt.py
+python scripts/final_model/borrow/borrow_tail_gpd_pit_gof.py
+```
 
-# Supply plant
+### Supply plant
+
+```bash
+python scripts/final_model/supply/supply_net_diagnostics.py
 python scripts/final_model/supply/supply_activity_gate_comparison.py
 python scripts/final_model/supply/supply_activity_gate_gof.py
 python scripts/final_model/supply/supply_scale_diagnostics.py
@@ -107,122 +156,123 @@ python scripts/final_model/supply/supply_mu_mean_reversion.py
 python scripts/final_model/supply/supply_mu_residual_comparison.py
 python scripts/final_model/supply/supply_innovation_direction_comparison.py
 python scripts/final_model/supply/supply_innovation_law_diagnostics.py
+python scripts/final_model/supply/supply_tail_pooling_comparison.py
+```
 
-# Joint model and calibration
+Each study writes its tables, diagnostics, and plots beside the corresponding
+script in a named output directory.
+
+## Joint simulator and calibration
+
+The maintained joint engine is:
+
+```text
+scripts/final_model/model_calibration/calibrated_joint_sim.py
+```
+
+It implements:
+
+- train-fitted borrow and supply conditional laws;
+- deterministic borrow and supply interest accrual;
+- utilization and liquidity constraints;
+- recursive adaptive-IRM updates;
+- activity clustering for borrow and supply;
+- supply churn and terminal drift re-anchoring;
+- borrow drift re-anchoring;
+- rolling borrow-supply innovation coupling;
+- realized-path, frozen-covariate, and prescribed-scenario modes.
+
+Component and calibration diagnostics can be reproduced with:
+
+```bash
 python scripts/final_model/model_calibration/calibrated_joint_sim.py --run
+python scripts/final_model/model_calibration/supply_activity_clustering.py
+python scripts/final_model/model_calibration/supply_churn_residual_acf.py
+python scripts/final_model/model_calibration/supply_drift_reanchor_diagnostic.py
+python scripts/final_model/model_calibration/borrow_supply_coupling_diagnostic.py
 python scripts/final_model/model_calibration/path_level_calibrator.py --full
 python scripts/final_model/model_calibration/component_level_secondary_grid.py
 python scripts/final_model/model_calibration/final_4param_test_eval.py
 ```
 
-The repo contains generated outputs from several full, smoke, and development runs. The thesis final path is primarily under `scripts/final_model`, while older development and audit runs are retained for provenance.
+The final staged comparison is under
+`scripts/final_model/calibration_comparison/`:
 
-## Script Guide
+```bash
+python scripts/final_model/calibration_comparison/run_static_bridge.py
+python scripts/final_model/calibration_comparison/run_comparison.py --paths 150
+```
 
-### Data Engineering
+Walk-forward supply and borrow selection scripts are under
+`scripts/final_model/rolling_recalibration/`. They use an eight-week trailing
+selection window, update every two weeks, use only completed historical
+observations, and default to realized historical covariates within the
+calibration window.
 
-| Script | Role |
-| --- | --- |
-| `scripts/data_engineering/build_hourly_market_grid.py` | Reconstructs hourly market state panels from decoded market data. |
-| `scripts/data_engineering/filter_hourly_markets.py` | Filters hourly market panels and writes audit information. |
-| `scripts/data_engineering/build_market_events.py` | Converts decoded transaction data into hourly market event artifacts. |
-| `scripts/data_engineering/build_borrow_features.py` | Builds borrow-side model panels with state, exogenous, event-count, self-excitation, and cross-market features. |
-| `scripts/data_engineering/build_supply_features.py` | Builds supply-side model panels with net supply marks, activity/direction/tail labels, event history, incentives, and exogenous features. |
-| `scripts/data_engineering/build_combined_features.py` | Joins borrow and supply panels into unified feature panels for the joint simulator. |
-| `scripts/data_engineering/load_marks.py` | Utility for loading event marks used by earlier experiments. |
-| `scripts/data_engineering/body_intensity.py` | Earlier borrow body-count intensity diagnostic. Superseded by final-model borrow scripts. |
-| `scripts/data_engineering/intensity_v2.py` | Earlier borrow intensity experiment. Superseded by final-model borrow scripts. |
+## Forecasting evaluation
 
-### Data Analysis And Baselines
+The simulator is not fitted as a point forecaster. Its terminal median is
+nevertheless compared with persistence and separately selected ARIMA and ARIMAX
+benchmarks.
 
-| Script | Role |
-| --- | --- |
-| `scripts/data_analysis/assess_market_selection.py` | Produces the market-selection summary for the seven BTC-backed markets and identifies the three primary markets. |
-| `scripts/data_analysis/variance_ratio_utilization.py` | Runs Lo-MacKinlay variance-ratio diagnostics on hourly utilization. |
-| `scripts/data_analysis/variance_ratio_balances.py` | Runs Lo-MacKinlay variance-ratio diagnostics on raw borrow and supply balances. |
-| `scripts/data_analysis/utilization_abs_delta_dependence.py` | Checks serial dependence in raw absolute utilization changes at hourly versus daily resolution. |
-| `scripts/diffusion/_bertucci.py` | Shared OLS fit utilities for Bertucci-style utilization diffusion replications. |
-| `scripts/diffusion/bertucci_daily.py` | Daily Bertucci-style utilization diffusion fit wrapper. |
-| `scripts/diffusion/bertucci_hourly.py` | Hourly Bertucci-style utilization diffusion fit wrapper. |
-| `scripts/conditional_diffusion/gaussian_diffusion_logflow_misspecification.py` | Fits Gaussian drift plus conditional-volatility log-flow benchmarks and reports validation residual misspecification. |
-| `scripts/conditional_diffusion/verify_lb.py` | Helper check for Ljung-Box behavior under extreme standardized residuals. |
-| `scripts/jump_diff/evt_threshold_stability.py` | EVT threshold-stability diagnostics for choosing body/tail splits. |
-| `scripts/jump_diff/body_only_gaussian_diffusion.py` | Repeats conditional diffusion diagnostics after removing tail observations. |
+```bash
+python scripts/final_model/forecasting/order_selection/select_arima_arimax.py
+python scripts/final_model/forecasting/simulator_vs_arimax.py
+python scripts/final_model/forecasting/order_selection/run_selected_test.py
+```
 
-### Borrow Model
+Orders are selected on validation only. The test experiment reports 24-hour
+terminal MAE, RMSE, and directional accuracy globally and for the largest 5% of
+realized movements.
 
-| Script | Role |
-| --- | --- |
-| `scripts/final_model/borrow/build_borrow_log_increment_events.py` | Creates event-level borrow log-increment rows for `B+` borrow and `B-` repay/liquidation channels. |
-| `scripts/final_model/borrow/borrow_tail_gpd_pooling_lrt.py` | Tests nested borrow-tail GPD pooling structures across markets. |
-| `scripts/final_model/borrow/borrow_tail_gpd_pit_gof.py` | Validates deployed borrow-tail GPD laws using PIT and Anderson-Darling diagnostics. |
-| `scripts/final_model/borrow/borrow_tail_count_pooling_lrt.py` | Tests pooled versus market-specific Poisson borrow-tail arrival rates. |
-| `scripts/final_model/borrow/borrow_body_mark_parametric_gof.py` | Tests parametric candidate distributions for borrow body marks. |
-| `scripts/final_model/borrow/borrow_body_mark_window_scoring.py` | Scores trailing empirical borrow body-mark windows on validation marks. |
-| `scripts/final_model/borrow/borrow_body_count_nb_poisson.py` | Compares Poisson and NB2 laws for borrow body counts. |
-| `scripts/final_model/borrow/borrow_body_count_intensity_comparison.py` | Compares borrow body-count intensity models on validation data. |
+## Risk diagnostics
 
-### Supply Model
+```bash
+python scripts/final_model/risk_diagnostics/risk_signal_tests_bsu.py
+```
 
-| Script | Role |
-| --- | --- |
-| `scripts/final_model/supply/supply_net_diagnostics.py` | Compares borrow and supply net-flow scale, heterogeneity, and predictability. |
-| `scripts/final_model/supply/supply_activity_gate_comparison.py` | Compares static, trailing, and logistic-GLM supply activity gates. |
-| `scripts/final_model/supply/supply_activity_gate_gof.py` | Runs reliability, ECE, and Hosmer-Lemeshow diagnostics for the final activity gate. |
-| `scripts/final_model/supply/supply_scale_diagnostics.py` | Tests trailing-median scale normalization for active supply marks. |
-| `scripts/final_model/supply/supply_mu_mean_reversion.py` | Tests mean reversion in normalized active supply marks. |
-| `scripts/final_model/supply/supply_mu_residual_comparison.py` | Compares no-location, per-market Ridge, and pooled Ridge conditional-location models. |
-| `scripts/final_model/supply/supply_innovation_direction_comparison.py` | Compares supply residual direction models. |
-| `scripts/final_model/supply/supply_innovation_law_diagnostics.py` | Fits and validates the supply residual innovation law: empirical body and GPD tails. |
-| `scripts/final_model/supply/supply_tail_pooling_comparison.py` | Compares pooled and market-specific supply-tail GPD specifications. |
+For borrowing, supply, and utilization, the study relates:
 
-### Joint Simulator And Calibration
+- mean 90% path-interval width to subsequently realized path volatility;
+- simulated tail probability to subsequently realized maximum displacement.
 
-| Script | Role |
-| --- | --- |
-| `scripts/final_model/premature_join/premature_joint_sim.py` | Early explicit joint borrow-supply simulator and feature-path audit. |
-| `scripts/final_model/model_calibration/calibrated_joint_sim.py` | Main repo-native joint simulator before path-level corrections. |
-| `scripts/final_model/model_calibration/supply_activity_clustering.py` | Diagnoses 24-hour supply activity clustering for path-level calibration. |
-| `scripts/final_model/model_calibration/supply_churn_residual_acf.py` | Diagnoses residual supply-flow churn after conditional-location removal. |
-| `scripts/final_model/model_calibration/supply_drift_reanchor_diagnostic.py` | Tests whether recent supply drift predicts the next 24-hour net supply movement. |
-| `scripts/final_model/model_calibration/borrow_supply_coupling_diagnostic.py` | Measures contemporaneous borrow-supply innovation dependence. |
-| `scripts/final_model/model_calibration/path_level_calibrator.py` | Tunes path-level corrections on validation data: activity clustering, churn, drift re-anchor, and borrow-supply coupling. |
-| `scripts/final_model/model_calibration/component_level_secondary_grid.py` | Searches secondary component choices around fixed path-level configurations. |
-| `scripts/final_model/model_calibration/final_4param_test_eval.py` | Evaluates selected path-level configurations on the held-out test split. |
-| `scripts/final_model/model_calibration/dev_locked_config_eval.py` | Evaluates a locked development configuration in the reconstructed repo. Audit/development support. |
-| `scripts/final_model/model_calibration/dev_exact_config_eval.py` | Bridge to exact external development modules. Not self-contained. |
+Associations use Spearman correlation, and pooled estimates rank observations
+within market before combining them.
 
-### Stress Testing
+## Stress experiments
 
-| Script | Role |
-| --- | --- |
-| `scripts/final_model/stress_test/usr_style_collateral_stress.py` | Runs a qualitative collateral/oracle stress scenario through the final joint model. |
-| `scripts/final_model/stress_test/stress_path_figure.py` | Generates path-band visuals for the qualitative stress scenario. |
+```bash
+python scripts/final_model/stress_test/usr_style_collateral_stress.py
+python scripts/final_model/stress_test/stress_path_figure.py
+```
 
-### Miscellaneous
+These are qualitative counterfactual probes rather than historical backtests.
+The retained scenario input is repository-local; no developer-machine path is
+required.
 
-| Script | Role |
-| --- | --- |
-| `scripts/final_model/logchannel_correlations.py` | Computes borrow/supply log-channel correlations used during model exploration. |
-| `pure_diffusion.ipynb` | Notebook containing Bertucci residual diagnostic table/plot code. This should be converted to a script for full scripted thesis reproduction. |
+## Reproducibility and provenance
 
-## Known Reproducibility Notes
+- Model fitting uses training data; model and window selection use validation;
+  the test split is reserved for final evaluation.
+- Empirical pools and rolling corrections use observations strictly preceding
+  each simulation origin.
+- Numerical borrow-tail caps are estimated from training data only.
+- Random seeds and simulation settings are stored in scripts and run manifests.
+- Generated thesis tables and plots are retained with the code.
+- Historical thesis result files are intentionally not overwritten. They were
+  produced before deterministic supply accrual and the final causal borrow-pool
+  corrections were enabled. A new full run can therefore differ slightly.
+- The saved rolling trajectories came from the historical frozen-covariate
+  selection runs. Current walk-forward scripts use realized covariates from the
+  already completed calibration window by default.
+- Some `dev_*` and `dev_coupled_port/` files are retained for development
+  provenance and are not part of the clean reproduction path.
 
-- The repository currently has no tracked virtual environment. Create a fresh environment before rerunning scripts.
-- Common Python dependencies include `numpy`, `pandas`, `scipy`, `scikit-learn`, `statsmodels`, `matplotlib`, and `pyarrow`.
-- Some scripts are smoke-test by default and require flags such as `--run` or `--full` for full runs.
-- Several `dev_*` scripts preserve development provenance and may reference external paths or modules. They are not required for the clean thesis reproduction path.
-- Bertucci residual diagnostics for Table 4 / Figures 4-5 are in `pure_diffusion.ipynb`, while the fit helpers are scripted under `scripts/diffusion`.
-- The final selected model outputs exist in the repo, but the exact final path-plot script for the thesis example path figure is not clearly isolated outside generated artifacts.
+## License and citation
 
-## GitHub Repository
-
-The thesis references:
+This repository accompanies an academic thesis. If using the code or artifacts,
+cite the thesis and link to this repository:
 
 ```text
 https://github.com/JoaoBarbara5/decentralized-lending-model
 ```
-
-[Click here to view the one-page PDF](OnePager.pdf)
-
-[Click here to view the thesis PDF](DecentralizedFramework.pdf)

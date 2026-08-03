@@ -1,0 +1,101 @@
+{
+  "selection_split": "validate",
+  "evaluation_splits": [
+    "validate",
+    "test"
+  ],
+  "origin_stride": 24,
+  "selection_paths": 150,
+  "evaluation_paths": 150,
+  "seed": 130123,
+  "original_four": {
+    "CBBTC/USDC": {
+      "activity_s": 0.4,
+      "churn_rho": -0.2
+    },
+    "WBTC/USDT": {
+      "activity_s": 1.2,
+      "churn_rho": 0.0
+    },
+    "WBTC/USDC": {
+      "activity_s": 1.2,
+      "churn_rho": -0.2
+    }
+  },
+  "selected_borrow_corrections": {
+    "CBBTC/USDC": {
+      "borrow_activity_s": 0.0,
+      "borrow_drift_strength": 0.0
+    },
+    "WBTC/USDT": {
+      "borrow_activity_s": 0.4,
+      "borrow_drift_strength": 0.0
+    },
+    "WBTC/USDC": {
+      "borrow_activity_s": 0.4,
+      "borrow_drift_strength": 0.0
+    }
+  },
+  "static_path_configs": {
+    "CBBTC/USDC": {
+      "activity_s": 0.4,
+      "churn_rho": -0.2,
+      "drift_strength": 1.0,
+      "drift_window": 168,
+      "drift_clip": 0.08,
+      "bs_coupling": true,
+      "bs_window": 720,
+      "dev_coupling_formula": false,
+      "constant_supply_direction": false,
+      "borrow_activity_s": 0.0,
+      "borrow_drift_strength": 0.0,
+      "borrow_drift_window": 168,
+      "borrow_drift_clip": 0.08
+    },
+    "WBTC/USDT": {
+      "activity_s": 1.2,
+      "churn_rho": 0.0,
+      "drift_strength": 1.0,
+      "drift_window": 168,
+      "drift_clip": 0.08,
+      "bs_coupling": true,
+      "bs_window": 720,
+      "dev_coupling_formula": false,
+      "constant_supply_direction": false,
+      "borrow_activity_s": 0.4,
+      "borrow_drift_strength": 0.0,
+      "borrow_drift_window": 168,
+      "borrow_drift_clip": 0.08
+    },
+    "WBTC/USDC": {
+      "activity_s": 1.2,
+      "churn_rho": -0.2,
+      "drift_strength": 1.0,
+      "drift_window": 168,
+      "drift_clip": 0.08,
+      "bs_coupling": true,
+      "bs_window": 720,
+      "dev_coupling_formula": false,
+      "constant_supply_direction": false,
+      "borrow_activity_s": 0.4,
+      "borrow_drift_strength": 0.0,
+      "borrow_drift_window": 168,
+      "borrow_drift_clip": 0.08
+    }
+  },
+  "component_study_configuration": {
+    "borrow_body_count_window": 672,
+    "borrow_tail_count_window": 672,
+    "borrow_body_mark_window": 336,
+    "borrow_nb_dispersion": 1.0,
+    "borrow_tail_glm": false,
+    "supply_scale_windows": {
+      "CBBTC/USDC": 168,
+      "WBTC/USDT": 336,
+      "WBTC/USDC": 168
+    },
+    "supply_direction_window": 72,
+    "supply_body_mark_window": 72,
+    "supply_accrual": true
+  }
+}

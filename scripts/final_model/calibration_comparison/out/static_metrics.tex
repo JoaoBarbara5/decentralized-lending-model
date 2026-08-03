@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+Market & Series & CRPS & 90\% Cov. & $\mathrm{CI}_{90}/2$ & Bias (\%) & PIT KS $p$ \\
+\midrule
+CBBTC/USDC & $B$ & 0.0213 & 0.920 & 0.0764 & -0.328 & 0.450 \\
+CBBTC/USDC & $S$ & 0.0228 & 0.885 & 0.0697 & -0.051 & 0.012 \\
+CBBTC/USDC & $U$ & 0.0244 & 0.947 & 0.1017 & -0.552 & 0.032 \\
+WBTC/USDT & $B$ & 0.0162 & 0.846 & 0.0487 & 0.767 & 0.000 \\
+WBTC/USDT & $S$ & 0.0401 & 0.878 & 0.1134 & -0.326 & 0.075 \\
+WBTC/USDT & $U$ & 0.0340 & 0.949 & 0.1219 & 0.617 & 0.008 \\
+WBTC/USDC & $B$ & 0.0091 & 0.799 & 0.0146 & 0.424 & 0.044 \\
+WBTC/USDC & $S$ & 0.0248 & 0.890 & 0.0642 & -0.084 & 0.410 \\
+WBTC/USDC & $U$ & 0.0246 & 0.883 & 0.0650 & 0.314 & 0.183 \\
+\bottomrule
+\end{tabular}
+\caption{Test performance with validation-selected path calibration held static.}
+\label{tab:static_path_calibration}
+\end{table*}

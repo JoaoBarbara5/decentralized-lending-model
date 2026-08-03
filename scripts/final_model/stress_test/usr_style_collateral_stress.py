@@ -25,9 +25,9 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 CAL_DIR = SCRIPT_DIR.parent / "model_calibration"
 REPO = SCRIPT_DIR.parents[2]
 DATA = REPO / "data"
-USR_SCENARIO_DIR = Path("/Users/joao.barbara/ude_codex/borrow_jumps/results/usr_stress_scenario")
 OUT = SCRIPT_DIR / "out_usr_style_collateral_stress"
 OUT.mkdir(parents=True, exist_ok=True)
+SCENARIO_REFERENCE = OUT / "CBBTC_USDC__borrow_features__scenario_model_input.csv"
 
 sys.path.insert(0, str(CAL_DIR))
 import calibrated_joint_sim as sim  # noqa: E402
@@ -169,10 +169,15 @@ def main() -> None:
     id_to_name, _name_to_id_all = market_maps()
     # Restrict name lookup to the three study market IDs; metadata includes duplicate display names.
     name_to_id = {id_to_name[m]: m for m in sim.MARKETS}
-    usr = pd.read_csv(USR_SCENARIO_DIR / "usr_hourly_path.csv")
-    mult24 = usr["effective_collateral_multiplier"].to_numpy(float)
-    # Need H+1 points. Extend last value one hour to provide o+H target/context.
-    multiplier = np.r_[mult24, mult24[-1]]
+    # Recover the retained USR-style multiplier from the repository-owned
+    # scenario input. Cumulative one-hour log returns reproduce the prescribed
+    # effective collateral-price path without depending on a developer machine.
+    scenario_reference = pd.read_csv(SCENARIO_REFERENCE)
+    multiplier = np.exp(
+        np.cumsum(scenario_reference["coll_ret_1h"].to_numpy(float)[: H + 1])
+    )
+    if len(multiplier) != H + 1:
+        raise ValueError(f"Scenario reference must contain at least {H + 1} rows")
 
     comp_cfgs = grid.component_configs()
     path_grid = grid.DEFAULT_PATH_GRID_BY_MARKET

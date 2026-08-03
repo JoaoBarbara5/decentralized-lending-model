@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+Market & Series & CRPS & 90\% Cov. & $\mathrm{CI}_{90}/2$ & Bias (\%) & PIT KS $p$ \\
+\midrule
+CBBTC/USDC & $B$ & 0.0214 & 0.929 & 0.0925 & -0.343 & 0.398 \\
+CBBTC/USDC & $S$ & 0.0231 & 0.885 & 0.0798 & -0.051 & 0.191 \\
+CBBTC/USDC & $U$ & 0.0251 & 0.947 & 0.1221 & -0.632 & 0.045 \\
+WBTC/USDT & $B$ & 0.0185 & 0.891 & 0.0779 & 0.077 & 0.462 \\
+WBTC/USDT & $S$ & 0.0399 & 0.917 & 0.1244 & -0.143 & 0.314 \\
+WBTC/USDT & $U$ & 0.0340 & 0.981 & 0.1475 & 0.027 & 0.009 \\
+WBTC/USDC & $B$ & 0.0105 & 0.877 & 0.0348 & 0.339 & 0.038 \\
+WBTC/USDC & $S$ & 0.0253 & 0.896 & 0.0773 & -0.097 & 0.728 \\
+WBTC/USDC & $U$ & 0.0252 & 0.922 & 0.0819 & 0.260 & 0.095 \\
+\bottomrule
+\end{tabular}
+\caption{Test performance with two-week rolling path recalibration.}
+\label{tab:rolling_path_calibration}
+\end{table*}

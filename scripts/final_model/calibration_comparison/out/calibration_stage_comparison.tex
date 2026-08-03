@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrrr}
+\toprule
+Configuration & Series & CRPS & 90\% Cov. & $\mathrm{CI}_{90}/2$ & PIT KS $p$ \\
+\midrule
+None & $B$ & 0.0148 & 0.851 & 0.0434 & 0.003 \\
+None & $S$ & 0.0311 & 0.896 & 0.0990 & 0.004 \\
+None & $U$ & 0.0287 & 0.934 & 0.1049 & 0.000 \\
+Static & $B$ & 0.0150 & 0.849 & 0.0437 & 0.000 \\
+Static & $S$ & 0.0299 & 0.884 & 0.0838 & 0.003 \\
+Static & $U$ & 0.0280 & 0.924 & 0.0958 & 0.314 \\
+Rolling & $B$ & 0.0164 & 0.896 & 0.0661 & 0.315 \\
+Rolling & $S$ & 0.0301 & 0.901 & 0.0954 & 0.095 \\
+Rolling & $U$ & 0.0284 & 0.950 & 0.1168 & 0.011 \\
+\bottomrule
+\end{tabular}
+\caption{Aggregate test performance across path-calibration stages.}
+\label{tab:path_calibration_stage_comparison}
+\end{table}
